@@ -1,0 +1,16 @@
+.venv/
+__pycache__/
+.pytest_cache/
+*.pyc
+
+data/raw/*
+data/processed/*
+data/mart/*
+!data/raw/.gitkeep
+!data/processed/.gitkeep
+!data/mart/.gitkeep
+
+docs/AI_RAG_Analytics_PRD.md
+
+.DS_Store
+Thumbs.db

@@ -1,0 +1,20 @@
+random_seed: 42
+query_count: 30000
+user_count: 5000
+experiment_name: rag_strategy_v1
+retrieval_miss_top1_threshold: 0.35
+low_relevance_top3_threshold: 0.45
+high_latency_threshold_ms: 2500
+high_risk_intents:
+  - 账号登录
+badcase_priority_order:
+  - retrieval_miss
+  - low_relevance
+  - incomplete_answer
+  - high_latency
+  - improper_refusal
+  - hallucination_risk
+guardrail_latency_lift_threshold: 0.10
+guardrail_badcase_delta_threshold: 0.02
+badcase_examples_per_class: 20
+bootstrap_iterations: 1000
