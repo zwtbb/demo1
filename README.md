@@ -4,9 +4,9 @@
 
 This repository is a single real-data AI Product Analytics & RAG Evaluation Workbench. It uses public benchmark datasets and replayed offline events to demonstrate retrieval evaluation, groundedness and hallucination evaluation, bad case diagnosis, an evaluation run registry, and a Streamlit dashboard.
 
-The workbench focuses on portfolio-ready AI product analytics, LLM evaluation, and Data for AI workflows. It does not claim real DAU, retention, production growth, or online user behavior.
+The workbench focuses on portfolio-ready AI product analytics, LLM evaluation, and Data for AI workflows. 
 
-## What This Project Is / Is Not
+## What This Project Is 
 
 This project is:
 
@@ -14,11 +14,6 @@ This project is:
 - a portfolio project for AI product analytics, LLM evaluation, and Data for AI roles.
 - a reproducible DuckDB + Python pipeline using public benchmark data and replayed events.
 
-This project is not:
-
-- a live production monitoring system.
-- a real DAU, retention, or user growth analysis.
-- a production RAG service or LLMOps platform.
 
 ## Data Sources
 
@@ -67,8 +62,6 @@ python run_all.py --enable-llm-generation --sample-limit 100
 ```
 
 Optional generation artifacts only exist after running `python run_all.py --enable-llm-generation --sample-limit 100`. The default pipeline does not guarantee `generation_samples.csv`, `llm_eval_metrics.csv`, `optional_generation_events.csv`, or `optional_generation_fact.csv`.
-
-`--mode realdata` is accepted as a compatibility alias. Legacy removed modes intentionally fail with a clear error.
 
 ## Reproducibility
 
@@ -147,16 +140,3 @@ See `docs/metrics_spec.md`.
 - No fake retention or DAU claims are produced.
 - The dashboard is an offline workbench, not a production monitoring service.
 
-## Interview Relevance
-
-This project targets Coze, Moonshot/Kimi, Tencent WXG, Feishu evaluation, and Data for AI style roles by showing:
-
-- event schema design for AI product analytics
-- local DuckDB analytical modeling
-- Chinese retrieval evaluation with DuReader
-- groundedness / hallucination evaluation with RAGTruth
-- offline A/B comparison by `sample_id`
-- bad case taxonomy and dashboard explanation
-- evaluator calibration and run registry tracking
-
-See `docs/interview_defense.md`.
