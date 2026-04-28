@@ -1,20 +1,42 @@
 random_seed: 42
-query_count: 30000
-user_count: 5000
-experiment_name: rag_strategy_v1
-retrieval_miss_top1_threshold: 0.35
-low_relevance_top3_threshold: 0.45
-high_latency_threshold_ms: 2500
-high_risk_intents:
-  - 账号登录
+duckdb_path: data/mart/rag_eval_workbench.duckdb
+sample_limits:
+  dureader: 1000
+  ragtruth: 1000
+datasets:
+  dureader:
+    hf_id: sentence-transformers/dureader
+    subset: triplet-all
+    split: train
+    streaming: true
+  ragtruth:
+    hf_id: wandb/RAGTruth-processed
+    split: train
+    streaming: true
+experiment:
+  name: offline_rag_strategy_v2
+  randomization_unit: sample_id
+  groups:
+    A:
+      retriever: char_tfidf
+      top_k: 3
+      prompt_policy: base_prompt
+    B:
+      retriever: char_tfidf_rerank
+      top_k: 5
+      prompt_policy: grounding_constrained_prompt
 badcase_priority_order:
   - retrieval_miss
+  - low_context_recall
+  - hallucination_conflict
+  - baseless_information
   - low_relevance
-  - incomplete_answer
   - high_latency
-  - improper_refusal
-  - hallucination_risk
-guardrail_latency_lift_threshold: 0.10
-guardrail_badcase_delta_threshold: 0.02
-badcase_examples_per_class: 20
-bootstrap_iterations: 1000
+  - refusal_or_no_answer
+thresholds:
+  low_relevance_score: 0.05
+  high_latency_ms: 1500
+  low_context_recall: 0.5
+ultrafeedback:
+  enabled: false
+  note: v2.1 optional ingest stub only; not part of v2 MVP metrics.

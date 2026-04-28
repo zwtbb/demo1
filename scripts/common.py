@@ -6,12 +6,11 @@ from typing import Any
 import yaml
 
 
-ROOT = Path(__file__).resolve().parents[2]
-V2_ROOT = ROOT / "v2_realdata"
-CONFIG_PATH = V2_ROOT / "config.yaml"
-RAW_DIR = V2_ROOT / "data" / "raw"
-PROCESSED_DIR = V2_ROOT / "data" / "processed"
-MART_DIR = V2_ROOT / "data" / "mart"
+ROOT = Path(__file__).resolve().parents[1]
+CONFIG_PATH = ROOT / "config.yaml"
+RAW_DIR = ROOT / "data" / "raw_events"
+PROCESSED_DIR = ROOT / "data" / "processed"
+MART_DIR = ROOT / "data" / "mart"
 
 
 def load_config(path: str | Path | None = None) -> dict[str, Any]:

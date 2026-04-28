@@ -1,52 +1,116 @@
-CREATE TABLE IF NOT EXISTS dim_user (
-    user_id VARCHAR PRIMARY KEY,
-    register_date DATE,
-    user_tier VARCHAR,
-    user_source VARCHAR,
-    channel_first VARCHAR,
-    is_new_user BOOLEAN
+CREATE TABLE IF NOT EXISTS raw_events (
+    event_id VARCHAR,
+    event_type VARCHAR,
+    timestamp TIMESTAMP,
+    session_id VARCHAR,
+    query_id VARCHAR,
+    sample_id VARCHAR,
+    dataset_source VARCHAR,
+    experiment_group VARCHAR,
+    metadata_json VARCHAR
+);
+
+CREATE TABLE IF NOT EXISTS dim_dataset_sample (
+    sample_id VARCHAR PRIMARY KEY,
+    dataset_source VARCHAR,
+    task_type VARCHAR,
+    domain VARCHAR,
+    question VARCHAR,
+    positive_context VARCHAR,
+    negative_context VARCHAR,
+    reference_output VARCHAR,
+    hallucination_label VARCHAR,
+    quality DOUBLE
+);
+
+CREATE TABLE IF NOT EXISTS dim_document (
+    doc_id VARCHAR PRIMARY KEY,
+    sample_id VARCHAR,
+    dataset_source VARCHAR,
+    doc_role VARCHAR,
+    doc_text VARCHAR
+);
+
+CREATE TABLE IF NOT EXISTS dim_session (
+    session_id VARCHAR PRIMARY KEY,
+    sample_id VARCHAR,
+    dataset_source VARCHAR,
+    experiment_group VARCHAR,
+    session_start_time TIMESTAMP,
+    session_end_time TIMESTAMP
 );
 
 CREATE TABLE IF NOT EXISTS fact_query (
     query_id VARCHAR PRIMARY KEY,
-    user_id VARCHAR,
     session_id VARCHAR,
-    query_time TIMESTAMP,
-    intent VARCHAR,
+    sample_id VARCHAR,
+    dataset_source VARCHAR,
+    experiment_group VARCHAR,
     query_text VARCHAR,
-    channel VARCHAR
+    query_time TIMESTAMP
 );
 
 CREATE TABLE IF NOT EXISTS fact_retrieval (
-    query_id VARCHAR PRIMARY KEY,
-    retrieved_doc_count INTEGER,
-    top1_score DOUBLE,
-    top3_avg_score DOUBLE,
-    hit_flag BOOLEAN,
+    query_id VARCHAR,
+    sample_id VARCHAR,
+    experiment_group VARCHAR,
+    retriever_name VARCHAR,
+    top_k INTEGER,
+    positive_rank INTEGER,
+    hit_at_1 BOOLEAN,
+    hit_at_3 BOOLEAN,
+    mrr DOUBLE,
+    context_precision DOUBLE,
+    context_recall DOUBLE,
     retrieval_latency_ms INTEGER
 );
 
-CREATE TABLE IF NOT EXISTS fact_answer (
-    query_id VARCHAR PRIMARY KEY,
-    model_version VARCHAR,
-    prompt_version VARCHAR,
-    answer_length INTEGER,
-    answer_latency_ms INTEGER,
+CREATE TABLE IF NOT EXISTS fact_generation (
+    query_id VARCHAR,
+    sample_id VARCHAR,
+    experiment_group VARCHAR,
+    prompt_policy VARCHAR,
+    output_text VARCHAR,
     refusal_flag BOOLEAN,
-    total_latency_ms INTEGER
+    generation_latency_ms INTEGER
+);
+
+CREATE TABLE IF NOT EXISTS fact_evaluation (
+    query_id VARCHAR,
+    sample_id VARCHAR,
+    experiment_group VARCHAR,
+    dataset_source VARCHAR,
+    response_relevancy DOUBLE,
+    faithfulness DOUBLE,
+    groundedness DOUBLE,
+    hallucination_flag BOOLEAN,
+    hallucination_type VARCHAR,
+    quality DOUBLE,
+    evaluator_name VARCHAR
 );
 
 CREATE TABLE IF NOT EXISTS fact_feedback (
-    query_id VARCHAR PRIMARY KEY,
-    thumbs_up BOOLEAN,
-    solved_flag BOOLEAN,
-    reask_within_10m BOOLEAN,
-    manual_badcase_tag VARCHAR
+    query_id VARCHAR,
+    sample_id VARCHAR,
+    experiment_group VARCHAR,
+    thumb_up BOOLEAN,
+    thumb_down BOOLEAN,
+    regenerate BOOLEAN,
+    followup_query BOOLEAN
 );
 
 CREATE TABLE IF NOT EXISTS fact_experiment_assignment (
-    user_id VARCHAR,
-    exp_name VARCHAR,
-    group_name VARCHAR,
+    sample_id VARCHAR,
+    experiment_name VARCHAR,
+    experiment_group VARCHAR,
     assign_time TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS fact_badcase (
+    query_id VARCHAR,
+    sample_id VARCHAR,
+    dataset_source VARCHAR,
+    experiment_group VARCHAR,
+    final_badcase_tag VARCHAR,
+    reason VARCHAR
 );

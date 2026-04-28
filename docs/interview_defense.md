@@ -1,33 +1,43 @@
-# AI Q&A 产品数据分析与实验评估系统：面试答辩口径
+# v2 Interview Defense
 
-## 为什么北极星指标选 solved_rate？
+## Why use public real-data benchmarks?
 
-我把 `solved_rate` 放在北极星位置，是因为 AI 问答产品最终不是追求“回答看起来多长”或“用户有没有点一下赞”，而是用户的问题有没有被解决。满意率、复问率、检索命中率都是辅助解释指标，`solved_rate` 更接近业务价值。
+This project originally used synthetic data to validate the analytics pipeline, but the public-facing version has been consolidated into a real-data RAG evaluation workbench. Public benchmarks make the project closer to AI product analytics and LLM evaluation work, while still avoiding fake live-user conclusions.
 
-## 为什么实验按 user 随机化？
+## How are public datasets different from product logs?
 
-因为同一个用户可能连续提多个问题。如果按 query 随机化，用户在 A/B 之间切换会污染体验，也会让样本不独立。按 `user_id` 随机化更符合产品实验设计，用户体验是一致的，统计解释也更稳。
+Public datasets provide stable samples, contexts, outputs, and labels for offline evaluation. Product logs provide users, sessions, feedback, retention, and business context. In v2 I replay benchmark samples as offline evaluation events, but I do not claim DAU, retention, or user growth without real user logs.
 
-## 为什么还保留 query-level 分析？
+## Why use DuReader for Chinese retrieval?
 
-query-level 分析适合做产品诊断。比如我想知道“售后”这个 intent 为什么差，或者检索失败类 bad case 占比多高，query 粒度最直接。但我不会把它包装成唯一严谨结论，所以项目里同时做 user-level sensitivity analysis。
+DuReader gives Chinese query and positive/negative context pairs, so it is suitable for hit@k, MRR, context recall, and retrieval bad case analysis. It also lets me show a Chinese RAG evaluation path, not only English QA.
 
-## feedback_rate 为什么必须单列？
+## Why use RAGTruth for hallucination and groundedness?
 
-满意率只在有反馈样本里算。如果 feedback_rate 很低，满意率可能只代表少数愿意反馈的人，不能代表全量用户。所以我把 `feedback_rate` 单列出来，避免把“有反馈样本的满意度”误读成“全量用户满意度”。
+RAGTruth provides RAG outputs with hallucination-related labels. In v2.1 I parse the processed label JSON directly, so `evident_conflict` and `baseless_info` values drive hallucination scoring instead of keyword matching over field names.
 
-## synthetic data 的价值和局限是什么？
+The default RAGTruth path evaluates public outputs as a calibrated benchmark. It is not used to claim that B has better generation quality, because no real B-generation output is produced in the default no-API pipeline.
 
-价值是能把数据建模、指标口径、A/B 检验、bad case 诊断和看板闭环完整跑通，适合作品集展示和面试讲解。局限是这些数值不是线上真实结论，只能证明方法和工程能力，不能证明某个业务策略真的有效。
+## Why randomize offline experiments by sample_id?
 
-## bad case 为什么先用规则法？
+The benchmark records are samples, not users. Randomizing by `sample_id` is honest for offline evaluation and avoids pretending that public benchmark data is real user traffic.
 
-第一版我更重视可解释和可复现。规则法可以清楚说明每类 bad case 为什么被打标，也方便面试时追问阈值、优先级和局限。真实业务里下一步可以引入人工标注和模型分类，但那应该建立在清楚的 taxonomy 之上。
+## Why keep a Bad Case Explorer?
 
-## 这个项目更适合哪些岗位？
+Aggregate metrics explain whether a strategy moved. Sample-level bad cases explain why. The explorer lets an interviewer inspect query, context, output, label, score, latency, and bad case type in one place.
 
-它适合 AI 产品数据分析、数据分析师、策略分析、AI 应用评估、RAG 评测和数据开发偏分析方向的岗位。重点能力是把 AI 产品链路拆成数据模型、指标体系、实验分析和诊断闭环。
+## What is the Evaluation Run Registry for?
 
-## 如果升级到数开+AI 方向，下一步怎么扩展？
+The registry records strategy parameters, sample limits, evaluator version, seed, and core metrics for each successful run. It is a lightweight evaluation governance layer: enough to compare offline runs without turning the project into a full LLMOps platform.
 
-我会先把离线 CSV/DuckDB 升级为标准分层数仓，比如 ODS/DWD/DWS/ADS；再加入调度、数据质量监控、增量分区和血缘文档。AI 侧可以扩展到真实 RAG 日志、人工标注集、LLM-as-judge 辅助评估，但仍然保持实验口径和数据质量先行。
+## Why is optional generation mock-compatible and disabled by default?
+
+Default reproducibility matters more than API dependency. The optional generation path writes mock-compatible answer_returned and evaluator_done events plus an independent optional generation fact mart on a small sample, but the main benchmark does not require paid API keys or online model calls.
+
+## Which roles does this project target?
+
+It fits AI product analytics, LLM evaluation, Data for AI, RAG evaluation, and AI application strategy roles. The project shows event schema design, DuckDB analytics modeling, retrieval metrics, hallucination calibration, A/B comparison, bad case diagnosis, and dashboard delivery.
+
+## What is the next step for real online analytics?
+
+Connect real `session_start`, `query_submit`, `retrieval_done`, `answer_returned`, `feedback`, `regenerate`, and `followup_query` events from a product. Then compute user/session-level satisfaction, retention, funnel, cohort, and guardrail metrics separately from public benchmark evaluation.

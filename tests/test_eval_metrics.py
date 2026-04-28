@@ -5,8 +5,8 @@ from pathlib import Path
 import pandas as pd
 
 
-ROOT = Path(__file__).resolve().parents[2]
-MART = ROOT / "v2_realdata" / "data" / "mart"
+ROOT = Path(__file__).resolve().parents[1]
+MART = ROOT / "data" / "mart"
 
 
 def test_retrieval_and_eval_metrics() -> None:

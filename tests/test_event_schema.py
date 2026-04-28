@@ -5,8 +5,8 @@ from pathlib import Path
 import duckdb
 
 
-ROOT = Path(__file__).resolve().parents[2]
-DB = ROOT / "v2_realdata" / "data" / "mart" / "rag_eval_workbench.duckdb"
+ROOT = Path(__file__).resolve().parents[1]
+DB = ROOT / "data" / "mart" / "rag_eval_workbench.duckdb"
 
 
 def test_raw_events_schema() -> None:

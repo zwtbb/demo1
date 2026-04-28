@@ -23,7 +23,7 @@ When both `evident_conflict` and `baseless_info` are positive, `conflict` takes 
 
 ## Audit Artifact
 
-The pipeline exports `v2_realdata/data/mart/ragtruth_label_audit_samples.csv` with 50 deterministic debug samples. It includes:
+The pipeline exports `data/mart/ragtruth_label_audit_samples.csv` with 50 deterministic debug samples. It includes:
 
 - raw label string
 - parsed hallucination flag
