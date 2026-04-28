@@ -10,7 +10,12 @@ data/mart/*
 !data/processed/.gitkeep
 !data/mart/.gitkeep
 
-docs/AI_RAG_Analytics_PRD.md
+v2_realdata/data/raw/*
+v2_realdata/data/processed/*
+v2_realdata/data/mart/*
+!v2_realdata/data/raw/.gitkeep
+!v2_realdata/data/processed/.gitkeep
+!v2_realdata/data/mart/.gitkeep
 
 .DS_Store
 Thumbs.db
